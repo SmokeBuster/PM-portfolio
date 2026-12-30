@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stackd</title>
+  <style>:root { --ink:#17181c; --muted:#6b6d76; --line:#e4e4e9; --bg:#f6f6f8; --card:#fff; --accent:#3d35c9; --soft:#eeedfc; --good:#177245; --bad:#b3261e; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { width:380px; height:580px; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+header { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--card); }
+.brand { display:flex; gap:8px; align-items:center; font-weight:750; font-size:16px; letter-spacing:-.3px; }
+.brand img { width:24px; height:24px; border-radius:6px; }
+nav { display:flex; gap:18px; padding:0 14px; background:var(--card); border-bottom:1px solid var(--line); }
+nav button { background:none; border:none; border-bottom:2px solid transparent; padding:6px 0 9px; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; }
+nav button.active { color:var(--ink); border-bottom-color:var(--accent); }
+main { flex:1; overflow-y:auto; padding:12px 14px 18px; }
+input, select, textarea { width:100%; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 11px; }
+textarea { resize:vertical; min-height:60px; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+label { display:block; font-weight:600; margin:10px 0 4px; }
+.btn { font:inherit; font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 13px; cursor:pointer; text-decoration:none; white-space:nowrap; display:inline-block; }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.small { padding:5px 10px; font-size:12px; }
+.btn.wide { width:100%; margin-top:12px; text-align:center; }
+.btn:disabled { opacity:.55; cursor:default; }
+.chips { display:flex; gap:6px; overflow-x:auto; margin:10px 0 4px; padding-bottom:4px; scrollbar-width:none; }
+.chips button { font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 11px; white-space:nowrap; cursor:pointer; }
+.chips button.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+h2 { font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:12px 0 7px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:8px; }
+.row { display:flex; gap:10px; align-items:flex-start; }
+.grow { flex:1; min-width:0; overflow-wrap:anywhere; }
+.mark { width:36px; height:36px; border-radius:9px; background:var(--soft); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:750; font-size:16px; flex-shrink:0; }
+.title { font-weight:700; }
+.muted { color:var(--muted); font-size:12px; }
+.tag { display:inline-block; font-size:11px; font-weight:600; color:var(--good); margin-top:3px; }
+.tag.community { color:var(--muted); }
+.code { display:flex; justify-content:space-between; align-items:center; margin-top:9px; border:1px dashed #b9b6ea; border-radius:8px; padding:4px 4px 4px 11px; font:700 13px ui-monospace,monospace; overflow-wrap:anywhere; }
+.actions { display:flex; gap:6px; margin-top:9px; align-items:center; }
+.empty { text-align:center; color:var(--muted); padding:30px 16px; }
+#toast { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:8px; padding:8px 14px; opacity:0; pointer-events:none; transition:opacity .2s; max-width:340px; width:max-content; text-align:center; }
+#toast.show { opacity:1; }
+
+body{width:100%;height:100vh}</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="data:image/png;base64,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" alt=""><span>Stackd</span></div>
+    <button class="btn small" id="account">Sign in</button>
+  </header>
+  <nav id="tabs">
+    <button data-tab="deals" class="active">Deals</button>
+    <button data-tab="perks">Campus perks</button>
+    <button data-tab="share">Share a code</button>
+  </nav>
+  <main id="view" aria-live="polite"></main>
+  <div id="toast" role="status"></div>
+  <script>// pretend server: same rules as server/src/index.js, nothing leaves the page
+(function(){
+var now=Date.now(),id=0,O=function(b,d,c,t,u){return{id:'o'+(++id),brand:b,domain:d,category:c,description:t,url:u,code:'',source:'official',isExpired:false,yesVotes:0,noVotes:0}},C=function(b,d,c,t,k,y,n,w){return{id:'c'+(++id),brand:b,domain:d,category:c,description:t,code:k,source:'community',isExpired:false,yesVotes:y,noVotes:n,user:{name:w}}};
+var codes=[C('Moonbean Coffee','moonbean.example','Food','Free size upgrade before 10am','BIGGERCUP',14,1,'Asha'),C('Paperback Row','paperbackrow.example','Shopping','15% off used textbooks','SPINE15',1,2,'Leo'),C('Tuk Tuk Noodles','tuktuk.example','Food','Free spring rolls over $12','ROLLWITHIT',6,2,'Mina'),
+O('Spotify','spotify.com','Music','Discounted Premium for verified students.','https://www.spotify.com/us/student/'),O('Notion','notion.so','Productivity','Free education plan with a school email.','https://www.notion.com/product/notion-for-education'),O('GitHub','github.com','Education','Student Developer Pack: free developer tools.','https://education.github.com/pack'),O('Figma','figma.com','Design','Free education plan for verified students.','https://www.figma.com/education/'),O('Adobe','adobe.com','Design','Student pricing on Creative Cloud.','https://www.adobe.com/creativecloud/buy/students.html'),O('Amazon Prime','amazon.com','Shopping','Prime for students and young adults: free trial, then a reduced price.','https://www.amazon.com/joinstudent')];
+var voted={},me={id:'you',name:'You',email:'you@example.edu',university:'USC'},perks=[{id:'p1',title:'Tutoring Center (sample)',description:'Drop-in help before finals.',savings:'Free',howToClaim:'Bring your student ID.',upvotes:12,communityAdded:true,userUpvoted:false},{id:'p2',title:'Campus Cinema Night (sample)',description:'Second-run films on Thursdays.',savings:'Free',howToClaim:'Show your ID at the door.',upvotes:7,communityAdded:true,userUpvoted:false}];
+function R(s,d){return Promise.resolve({ok:s<400,status:s,json:function(){return Promise.resolve(JSON.parse(JSON.stringify(d)))}})}
+window.fetch=function(u,o){o=o||{};var p=String(u).replace(/^https?:\/\/[^/]+/,''),b=o.body?JSON.parse(o.body):{},m=o.method||'GET',x;
+ if(p=='/api/me')return R(200,me);
+ if(p=='/api/me/university'){me.university=b.university;return R(200,me)}
+ if(p=='/api/codes'&&m=='GET')return R(200,codes.filter(function(c){return!c.isExpired}));
+ if(p=='/api/codes'){var c=C(b.brand,b.domain,b.category,b.description,String(b.code).toUpperCase(),0,0,'You');codes.unshift(c);return R(201,c)}
+ if(x=p.match(/^\/api\/codes\/(.+)\/vote$/)){var k=codes.find(function(c){return c.id==x[1]});if(voted[k.id])return R(409,{error:'You already voted on this one.'});voted[k.id]=1;b.vote=='yes'?k.yesVotes++:k.noVotes++;var r=k.yesVotes/(k.yesVotes+k.noVotes);k.isExpired=k.source==='community'&&k.noVotes>=3&&r<.5;parent.postMessage({stackd:k.isExpired?'gone':'vote',code:k.code,y:k.yesVotes,n:k.noVotes,v:b.vote},'*');return R(200,{yesVotes:k.yesVotes,noVotes:k.noVotes,successRate:r,isExpired:k.isExpired})}
+ if(p=='/api/benefits')return R(200,{university:me.university,benefits:perks});
+ if(p=='/api/benefits/community'){perks.push(Object.assign({id:'p'+(++id),upvotes:0,communityAdded:true,userUpvoted:false},b));return R(201,{})}
+ if(x=p.match(/^\/api\/benefits\/(.+)\/upvote$/)){var q=perks.find(function(c){return c.id==x[1]});q.userUpvoted=!q.userUpvoted;q.upvotes+=q.userUpvoted?1:-1;return R(200,{upvotes:q.upvotes,userUpvoted:q.userUpvoted})}
+ return R(503,{error:'AI is switched off in this copy.'})};
+var none=function(){return Promise.resolve()};
+window.chrome={tabs:{create:none,query:function(){return Promise.resolve([{url:'https://moonbean.example/menu'}])}},storage:{local:{get:function(k){return Promise.resolve({authToken:'demo'})},set:none,remove:none}},runtime:{getURL:function(x){return x}}};
+try{Object.defineProperty(navigator,'clipboard',{value:{writeText:none},configurable:true})}catch(e){}
+
+})();
+const STACKD_API='https://demo.invalid';</script>
+  <script>const CODE_CATEGORIES = ['Food', 'Shopping', 'Streaming', 'Music', 'Education', 'Productivity', 'Design', 'Other'];
+const PERK_CATEGORIES = ['Software & Tools', 'Banking & Money', 'Food & Dining', 'Travel & Transport', 'Health & Wellness', 'Career & Jobs', 'Entertainment', 'Local Deals'];
+const SCHOOLS = ['USC', 'UCLA', 'Harvard', 'MIT', 'Stanford', 'NYU', 'University of Michigan', 'UC Berkeley', 'Columbia', 'Cornell', 'Yale', 'Princeton', 'Duke', 'Northwestern', 'Georgetown', 'Boston University', 'University of Texas Austin', 'University of Illinois', 'Purdue', 'Penn State'];
+
+const $ = sel => document.querySelector(sel);
+const view = $('#view');
+const state = { tab: 'deals', token: null, user: null, codes: [], site: '', category: 'All', query: '' };
+
+// Build elements with textContent, so text from other users can never run as code.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+const button = (label, cls, onclick) => el('button', { className: `btn ${cls}`, textContent: label, onclick });
+const link = (label, href, cls = '') => /^https?:\/\//i.test(href || '')
+  ? el('a', { className: `btn ${cls}`, textContent: label, href, target: '_blank', rel: 'noopener noreferrer' }) : null;
+const empty = text => el('div', { className: 'empty', textContent: text });
+
+let toastTimer;
+function toast(text) {
+  const box = $('#toast');
+  box.textContent = text;
+  box.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+  let res;
+  try {
+    res = await fetch(STACKD_API + path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(state.token && { Authorization: `Bearer ${state.token}` }) },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Can't reach Stackd. Check your connection.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) await signOut();
+  if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+  return data;
+}
+
+// Runs an action from a button, blocking double clicks and showing errors.
+const guard = fn => async event => {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  try { await fn(btn); } catch (err) { toast(err.message); }
+  btn.disabled = false;
+};
+
+const signIn = () => chrome.tabs.create({ url: `${STACKD_API}/auth/google` });
+
+async function signOut() {
+  await chrome.storage.local.remove('authToken');
+  state.token = state.user = null;
+  renderAccount();
+}
+
+function renderAccount() {
+  const btn = $('#account');
+  btn.textContent = state.user ? 'Sign out' : 'Sign in';
+  btn.title = state.user?.email || '';
+  btn.onclick = state.user ? async () => { await signOut(); render(); } : signIn;
+}
+
+const signInPrompt = text => el('div', { className: 'empty' },
+  el('p', { textContent: text }), button('Sign in with Google', 'primary wide', signIn));
+
+// ── Deals ────────────────────────────────────────────────────────────────────
+function dealCard(c) {
+  const official = c.source === 'official';
+  const card = el('div', { className: 'card' },
+    el('div', { className: 'row' },
+      el('div', { className: 'mark', textContent: c.brand.charAt(0).toUpperCase() }),
+      el('div', { className: 'grow' },
+        el('div', { className: 'title', textContent: c.brand }),
+        el('div', { className: 'muted', textContent: c.description }),
+        el('div', { className: official ? 'tag' : 'tag community', textContent: official ? 'Official student program' : `Shared by ${c.user?.name?.split(' ')[0] || 'a student'} · ${c.yesVotes} worked, ${c.noVotes} didn't` })),
+      official ? link('Get deal', c.url, 'primary small') : null));
+
+  if (c.code) {
+    card.append(el('div', { className: 'code' }, el('span', { textContent: c.code }),
+      button('Copy', 'primary small', async () => {
+        await navigator.clipboard.writeText(c.code);
+        toast('Code copied');
+      })));
+  }
+  if (!official) {
+    const vote = value => guard(async () => {
+      if (!state.user) return toast('Sign in to vote.');
+      Object.assign(c, await api(`/api/codes/${c.id}/vote`, { method: 'POST', body: { vote: value } }));
+      toast('Thanks for the feedback');
+      drawList();
+    });
+    card.append(el('div', { className: 'actions' },
+      el('span', { className: 'muted grow', textContent: 'Did it work?' }),
+      button('Yes', 'small', vote('yes')), button('No', 'small', vote('no'))));
+  }
+  return card;
+}
+
+function drawList() {
+  const list = $('#list');
+  if (!list) return;
+  const q = state.query.toLowerCase();
+  const matches = state.codes.filter(c => !c.isExpired
+    && (state.category === 'All' || c.category === state.category)
+    && `${c.brand} ${c.description} ${c.domain}`.toLowerCase().includes(q));
+  const here = matches.filter(c => state.site === c.domain || state.site.endsWith(`.${c.domain}`));
+  const rest = matches.filter(c => !here.includes(c));
+
+  list.replaceChildren();
+  if (here.length) list.append(el('h2', { textContent: `On ${state.site}` }), ...here.map(dealCard));
+  if (rest.length) list.append(el('h2', { textContent: here.length ? 'More deals' : 'All deals' }), ...rest.map(dealCard));
+  if (!matches.length) {
+    list.append(empty(q ? `Nothing listed for "${state.query}" yet.` : 'No deals in this category yet.'));
+    if (q) list.append(button(state.user ? 'Ask AI for ideas' : 'Sign in to ask AI', 'wide', state.user ? guard(askAi) : signIn));
+  }
+}
+
+async function askAi(btn) {
+  btn.textContent = 'Searching…';
+  try {
+    const { results } = await api('/api/search/ai', { method: 'POST', body: { query: state.query } });
+    $('#list').replaceChildren(
+      el('h2', { textContent: 'AI suggestions · check before relying on them' }),
+      ...(results.length ? results.map(r => el('div', { className: 'card row' },
+        el('div', { className: 'grow' }, el('div', { className: 'title', textContent: r.brand }), el('div', { className: 'muted', textContent: r.discount })),
+        link('Visit', `https://${r.domain}`, 'small'))) : [empty('No ideas found.')]));
+  } finally {
+    btn.textContent = 'Ask AI for ideas';
+  }
+}
+
+async function showDeals() {
+  const search = el('input', { type: 'search', placeholder: 'Search a brand or website', value: state.query, ariaLabel: 'Search deals' });
+  search.oninput = () => { state.query = search.value.trim(); drawList(); };
+  const chips = el('div', { className: 'chips' }, ...['All', ...CODE_CATEGORIES].map(name => {
+    const chip = el('button', { textContent: name, className: name === state.category ? 'active' : '' });
+    chip.onclick = () => {
+      state.category = name;
+      chips.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === chip));
+      drawList();
+    };
+    return chip;
+  }));
+  const list = el('div', { id: 'list' }, empty('Loading deals…'));
+  view.replaceChildren(search, chips, list);
+  try {
+    state.codes = await api('/api/codes');
+    drawList();
+  } catch (err) {
+    list.replaceChildren(empty(err.message), button('Try again', 'wide', render));
+  }
+}
+
+// ── Campus perks ─────────────────────────────────────────────────────────────
+function perkCard(p) {
+  const up = button(`▲ ${p.upvotes}`, `small${p.userUpvoted ? ' primary' : ''}`, guard(async () => {
+    const r = await api(`/api/benefits/${p.id}/upvote`, { method: 'POST' });
+    Object.assign(p, r);
+    up.textContent = `▲ ${r.upvotes}`;
+    up.classList.toggle('primary', r.userUpvoted);
+  }));
+  const source = p.isAiDiscovered ? 'AI-suggested · confirm first' : p.communityAdded ? 'Shared by a student' : 'Confirm with the provider';
+  return el('div', { className: 'card' },
+    el('div', { className: 'title', textContent: p.title }),
+    el('div', { className: 'muted', textContent: p.description }),
+    el('div', { className: 'tag', textContent: p.savings }),
+    el('div', { textContent: p.howToClaim }),
+    el('div', { className: 'actions' }, el('span', { className: 'muted grow', textContent: source }), link('Source', p.sourceUrl, 'small'), up));
+}
+
+function field(label, props = {}, options) {
+  const input = options
+    ? el('select', props, ...options.map(o => el('option', { value: o, textContent: o })))
+    : el(props.rows ? 'textarea' : 'input', { required: true, ...props });
+  return { input, nodes: [el('label', { textContent: label }, input)] };
+}
+
+function form(fields, submitLabel, onSubmit) {
+  const submit = el('button', { className: 'btn primary wide', textContent: submitLabel, type: 'submit' });
+  const node = el('form', {}, ...Object.values(fields).flatMap(f => f.nodes), submit);
+  node.onsubmit = async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    try {
+      await onSubmit(Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.input.value.trim()])));
+      node.reset();
+    } catch (err) { toast(err.message); }
+    submit.disabled = false;
+  };
+  return node;
+}
+
+async function showPerks() {
+  if (!state.user) return view.replaceChildren(signInPrompt('Sign in to see perks for your school.'));
+
+  const school = el('select', { ariaLabel: 'Your school' },
+    el('option', { value: 'Generic', textContent: 'Choose your school' }),
+    ...SCHOOLS.map(s => el('option', { value: s, textContent: s })));
+  school.value = SCHOOLS.includes(state.user.university) ? state.user.university : 'Generic';
+  school.onchange = async () => {
+    try {
+      state.user = await api('/api/me/university', { method: 'PUT', body: { university: school.value } });
+      render();
+    } catch (err) { toast(err.message); }
+  };
+  view.replaceChildren(school, empty('Loading perks…'));
+
+  try {
+    const { benefits } = await api('/api/benefits');
+    if (state.tab !== 'perks') return;
+    view.replaceChildren(school, el('h2', { textContent: 'Perks' }),
+      ...(benefits.length ? benefits.map(perkCard) : [empty('No perks yet. Be the first to add one.')]));
+  } catch (err) {
+    return view.replaceChildren(school, empty(err.message), button('Try again', 'wide', render));
+  }
+  if (school.value === 'Generic') return;
+
+  view.append(button('Find more with AI', 'wide', guard(async btn => {
+    btn.textContent = 'Searching…';
+    try {
+      const { added } = await api('/api/benefits/discover', { method: 'POST' });
+      if (added) return render();
+      toast('Already checked this week.');
+    } finally { btn.textContent = 'Find more with AI'; }
+  })));
+  view.append(el('h2', { textContent: 'Add a perk' }), form({
+    title: field('Name', { maxLength: 80 }),
+    description: field('What you get', { rows: 2, maxLength: 300 }),
+    savings: field('Savings', { maxLength: 50, placeholder: '50% off' }),
+    howToClaim: field('How to claim', { rows: 2, maxLength: 300 }),
+    category: field('Category', {}, PERK_CATEGORIES),
+  }, 'Add perk', async body => {
+    await api('/api/benefits/community', { method: 'POST', body });
+    toast('Perk added');
+    render();
+  }));
+}
+
+// ── Share a code ─────────────────────────────────────────────────────────────
+function showShare() {
+  if (!state.user) return view.replaceChildren(signInPrompt('Sign in to share your referral code.'));
+  view.replaceChildren(
+    el('p', { className: 'muted', textContent: 'Share only codes you are allowed to share. Your first name shows next to it.' }),
+    form({
+      brand: field('Brand', { maxLength: 40 }),
+      domain: field('Website', { maxLength: 100, placeholder: 'nike.com', value: state.site }),
+      code: field('Code', { maxLength: 30 }),
+      description: field('What it gets you', { rows: 2, maxLength: 200 }),
+      category: field('Category', {}, CODE_CATEGORIES),
+    }, 'Share code', async body => {
+      await api('/api/codes', { method: 'POST', body });
+      await chrome.storage.local.remove('codesCache');
+      toast('Your code is live');
+    }));
+}
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+  view.scrollTop = 0;
+  ({ deals: showDeals, perks: showPerks, share: showShare })[state.tab]();
+}
+
+async function init() {
+  $('#tabs').onclick = e => {
+    if (!e.target.dataset.tab) return;
+    state.tab = e.target.dataset.tab;
+    render();
+  };
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  try {
+    const url = new URL(tab.url);
+    if (url.protocol.startsWith('http')) state.site = url.hostname.replace(/^www\./, '');
+  } catch { /* no readable page */ }
+  state.token = (await chrome.storage.local.get('authToken')).authToken || null;
+  renderAccount();
+  render();
+  if (state.token) {
+    try {
+      state.user = await api('/api/me');
+      renderAccount();
+      if (state.tab !== 'deals') render();
+    } catch (err) { toast(err.message); }
+  }
+}
+
+init();
+</script>
+</body>
+</html>
